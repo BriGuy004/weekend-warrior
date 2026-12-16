@@ -20,7 +20,7 @@ const ICON = {
   jackpot:'<circle cx="12" cy="12" r="9"/><path d="M15 9c-.5-1-1.600-1.500-3-1.500-1.700 0-3 .8-3 2.200 0 3.200 6 1.400 6 4.600 0 1.400-1.300 2.200-3 2.200-1.500 0-2.700-.6-3.200-1.700M12 5.500v13"/>',
   admin:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>',
 };
-const TABS = [["home","/","Home"],["picks","/picks","Picks"],["week","/week","This Week"],["season","/season","Season"],["jackpot","/jackpot","Jackpot"],["admin","/admin","Admin"]];
+const TABS = [["home","/","Home"],["picks","/picks","Picks"],["week","/week","Leaderboard"],["season","/season","Season"],["jackpot","/jackpot","Jackpot"],["admin","/admin","Admin"]];
 const TOP = [["popular","/popular","Popular"],["schedule","/schedule","Schedule"],["rules","/rules","Rules"]];
 function shell() {
   const cur = k => k === page ? ' aria-current="page"' : "";
@@ -56,7 +56,7 @@ const deadline = () => {
   const ph = S.now.phase;
   return '<div class="deadline">' + (ph === "open"
     ? '<p class="lbl">Picks close at the first tee</p><p class="clock" id="clock"></p><p class="sub">Every pick stays hidden until then. Miss it and you get $0 this week, but nobody gets burned.</p>'
-    : ph === "locked" ? '<p class="lbl">Picks are locked</p><p class="clock">In play</p><p class="sub">Everyone\'s picks are on the <a href="/week?wk=' + S.now.wk + '">This Week</a> page.</p>'
+    : ph === "locked" ? '<p class="lbl">Picks are locked</p><p class="clock">In play</p><p class="sub">Everyone\'s picks are on the <a href="/week?wk=' + S.now.wk + '">Leaderboard</a>.</p>'
     : '<p class="lbl">Season complete</p><p class="clock">Final</p><p class="sub">The last putt has dropped. See the <a href="/season">season standings</a>.</p>') + '</div>';
 };
 const live = () => S.now;
@@ -180,7 +180,8 @@ function week(n) {
       + table("weekb", ["", "Team", "Golfer", ["Finish","num"], ["Money","amt"], ["Jackpot","amt"]], trs)
       + '<p class="note">' + nm(w.wd) + ' withdrew before teeing off, so anyone who had him got their alternate. MC = missed the cut.</p>';
   }
-  render(title("Weekly leaderboard", esc(w.name) + " · " + w.dates) + weekSelect(seen, w.wk) + body); onWeek(week);
+  const logo = LOGOS[w.wk] ? '<img class="tlogo" src="/tournaments/' + LOGOS[w.wk] + '" alt="' + esc(w.name) + '">' : "";
+  render('<div class="center">' + logo + title("Leaderboard", esc(w.name) + " · " + w.dates) + weekSelect(seen, w.wk) + '</div>' + body); onWeek(week);
 }
 
 /* ---------- SEASON ---------- */

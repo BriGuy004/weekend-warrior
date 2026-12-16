@@ -382,3 +382,8 @@ main>section:first-child{margin-top:6px}
   .weekb td,.weekb .money{font-size:12.5px}
   .weekb .pos{width:22px}
 }
+.center{text-align:center}
+.center .pagehead p,.center .wksel select{margin-left:auto;margin-right:auto}
+.center .wksel select{display:block;text-align:center;text-align-last:center}
+.tlogo{display:block;height:120px;max-width:min(280px,80%);object-fit:contain;margin:0 auto 14px}
+@media(max-width:430px){.tabs a{font-size:10px}}

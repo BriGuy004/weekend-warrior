@@ -22,6 +22,9 @@ const SLATE = [
 ].map(([dates, name, tier], i) => ({ wk: i + 1, dates, name, tier,
   tierName: i === 7 ? "Players" : i >= 28 ? "Playoff" : { 1: "Regular", 2: "Signature", 3: "Major" }[tier] }));
 
+/* Tournament logos in public/tournaments/, by week: { 1: "01-the-american-express.webp" }. A week with none shows no logo. */
+const LOGOS = {};
+
 const LAST = SLATE.length, POT_SHARE = 50, YOU = 0;
 const PURSE = { 1: 9500000, 2: 20000000, 3: 25000000 };   // sample purses
 const CUT = 65;
