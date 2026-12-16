@@ -182,8 +182,8 @@ function week(n) {
       + table("weekb", ["", "Team", "Golfer", ["Finish","num"], ["Money","amt"], ["Jackpot","amt"]], trs)
       + '<p class="note">' + nm(w.wd) + ' withdrew before teeing off, so anyone who had him got their alternate. MC = missed the cut.</p>';
   }
-  const logo = LOGOS[w.wk] ? '<img class="tlogo" src="/tournaments/' + LOGOS[w.wk] + '" alt="' + esc(w.name) + '">' : "";
-  render('<div class="center">' + logo + title("Leaderboard", esc(w.name) + " · " + w.dates) + weekSelect(seen, w.wk) + '</div>' + body); onWeek(week);
+  const logo = LOGOS[w.wk] ? '<img class="tlogo" src="/tournaments/' + LOGOS[w.wk] + '" alt="">' : "";
+  render('<div class="center">' + (logo ? '<h1 class="sr">' + esc(w.name) + '</h1>' + logo + '<p class="tline">' + esc(w.name) + " · " + w.dates + '</p>' : title(esc(w.name), w.dates)) + weekSelect(seen, w.wk) + '</div>' + body); onWeek(week);
 }
 
 /* ---------- SEASON ---------- */
