@@ -1,0 +1,6 @@
+{
+  // Static prototype: public/ is served as-is. Same worker the page lives on today.
+  "name": "weekend-warrior-preview",
+  "compatibility_date": "2025-08-25",
+  "assets": { "directory": "./public" }
+}
