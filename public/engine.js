@@ -27,6 +27,11 @@ const LOGOS = {
   1: "01-the-american-express.webp",
   2: "02-the-sentry.webp",
   3: "03-att-pebble-beach-pro-am.webp",
+  4: "04-wm-phoenix-open.webp",
+  5: "05-genesis-invitational.webp",
+  6: "06-cognizant-classic.webp",
+  7: "07-cadillac-championship.webp",
+  8: "08-the-players-championship.webp",
 };
 
 const LAST = SLATE.length, POT_SHARE = 50, YOU = 0;
