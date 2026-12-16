@@ -6,6 +6,8 @@ const plural = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
 const nm = id => esc(GOLFER.get(id).name);
 const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th","st","nd","rd"][n % 10] || "th");
 const dash = '<span class="dim">—</span>';
+/* ESPN's resizer: a 176px photo instead of the full-size file. */
+const photo = g => g.headshot.replace("espncdn.com/i/", "espncdn.com/combiner/i?img=/i/") + "&w=176&h=128";
 const team = id => '<a class="tm" href="/team?id=' + id + '">' + esc(TEAMS[id]) + '</a>';
 const page = document.body.dataset.page;
 const params = new URLSearchParams(location.search);
@@ -137,7 +139,7 @@ function paintField() {
   $("#field").innerHTML = rows.map(g => {
     const wk = used.get(g.id), role = sel.pick === g.id ? "pick" : sel.alt === g.id ? "alt" : "";
     return '<li><button type="button" class="g' + (wk ? " used" : "") + (role ? " sel" : "") + '" data-id="' + g.id + '"' + (wk ? ' aria-disabled="true"' : "") + '>'
-      + (g.headshot ? '<img class="pic" src="' + g.headshot + '" alt="" loading="lazy">' : '<span class="pic"></span>') + '<span class="nm">' + esc(g.name) + '</span>'
+      + (g.headshot ? '<img class="pic" src="' + photo(g) + '" alt="" width="64" height="64" loading="lazy">' : '<span class="pic"></span>') + '<span class="nm">' + esc(g.name) + '</span>'
       + (wk ? '<span class="stamp">WK ' + wk + '</span>' : role ? '<span class="tag ' + role + '">' + role.toUpperCase() + '</span>' : '<span class="ctry">' + esc(g.flag || "") + '</span>') + '</button></li>';
   }).join("") || '<li class="none">No golfers match.</li>';
   $("#c-used").textContent = used.size; $("#c-live").textContent = FIELD.length - used.size; $("#hdr-count").textContent = rows.length + " shown";

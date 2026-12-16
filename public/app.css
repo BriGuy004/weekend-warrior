@@ -7,7 +7,7 @@
   --chalk:#F7F5EF;
   --fescue:#8FA79A;        /* muted, for secondary text */
   --burn:#4E6B5C;          /* spent. desaturated, still legible */
-  --r:3px;
+  --r:16px;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -387,3 +387,19 @@ main>section:first-child{margin-top:6px}
 .center .wksel select{display:block;text-align:center;text-align-last:center}
 .tlogo{display:block;height:120px;max-width:min(280px,80%);object-fit:contain;margin:0 auto 14px}
 @media(max-width:430px){.tabs a{font-size:10px}}
+
+/* ---------- rounded boxes, bigger golfers ---------- */
+.btn,.chip,.search,select,.form input{border-radius:12px}
+.slot,.notice,.plate,.pickstat li,.steps li{border-radius:12px}
+.tier,.tag,.stamp,.alt,.tbc{border-radius:6px}
+.bar2,.bar2 i{border-radius:5px}
+.facts li{border-radius:10px}
+/* a thick left edge bends badly on a round corner, so the outline carries the colour */
+.deadline{border:1.5px solid var(--flag)}
+.slot.on,.g.sel{box-shadow:inset 0 0 0 1px var(--gorse)}
+.field{gap:10px;max-height:min(680px,72vh);padding-right:8px}
+.g{gap:16px;padding:12px 16px;min-height:90px;font-size:17px}
+.g .pic{width:64px;height:64px}
+.g .nm{white-space:normal;line-height:1.25}
+.g .ctry{font-size:12px}
+@media(max-width:620px){.g{gap:13px;padding:11px 13px}}
