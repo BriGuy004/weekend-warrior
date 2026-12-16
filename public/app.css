@@ -403,3 +403,5 @@ main>section:first-child{margin-top:6px}
 .g .nm{white-space:normal;line-height:1.25}
 .g .ctry{font-size:12px}
 @media(max-width:620px){.g{gap:13px;padding:11px 13px}}
+/* one pale circle behind every photo, ESPN or ours (public/golfers is tinted to match) */
+.g .pic{background:#dde7e0}

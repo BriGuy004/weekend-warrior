@@ -7,7 +7,7 @@ const nm = id => esc(GOLFER.get(id).name);
 const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th","st","nd","rd"][n % 10] || "th");
 const dash = '<span class="dim">—</span>';
 /* ESPN's resizer: a 176px photo instead of the full-size file. */
-const photo = g => g.headshot.replace("espncdn.com/i/", "espncdn.com/combiner/i?img=/i/") + "&w=176&h=128";
+const photo = g => g.headshot.startsWith("/") ? g.headshot : g.headshot.replace("espncdn.com/i/", "espncdn.com/combiner/i?img=/i/") + "&w=176&h=128";
 const team = id => '<a class="tm" href="/team?id=' + id + '">' + esc(TEAMS[id]) + '</a>';
 const page = document.body.dataset.page;
 const params = new URLSearchParams(location.search);
