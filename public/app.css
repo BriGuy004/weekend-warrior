@@ -492,3 +492,5 @@ main>section:first-child{margin-top:6px}
 .seasonhead{margin-bottom:26px}
 .seasonhead .card{max-width:360px;margin:0 auto}
 .center .pagehead p{text-wrap:balance}
+/* four short columns: keep them close instead of filling the page */
+.seasont{max-width:640px;margin:0 auto}
