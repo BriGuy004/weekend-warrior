@@ -205,8 +205,8 @@ function week(n) {
 /* ---------- SEASON ---------- */
 function season() {
   const lead = S.season[0];
-  render('<div class="center seasonhead"><img class="tlogo" src="/bushwood.webp" alt="Bushwood Country Club">' + title("Season Leaderboard", S.done.length + " of " + LAST + " tournaments played. " + (S.done.length === LAST ? esc(lead.team) + " takes the Season Pot." : "Most money at the end takes the whole Season Pot."))
-    + '<div class="card"><h3>Season Pot</h3><p class="holder money">' + usd(ENTRIES * POT_SHARE) + '</p><p class="detail">One winner, no consolation money</p></div></div>'
+  render('<div class="center seasonhead"><img class="tlogo" src="/bushwood.webp" alt="Bushwood Country Club">' + title("Season Leaderboard")
+    + '<div class="card"><h3>Season Pot</h3><p class="holder money">' + usd(ENTRIES * POT_SHARE) + '</p></div></div>'
     + table("board seasont", ["", "Team", ["Player Earnings","amt"], ["Wins","num"], ["Payout Earnings","amt"]],
       S.season.map(e => '<tr class="' + (e.id === YOU ? "you" : "") + '"><td class="pos">' + e.pos + '</td><td>' + team(e.id) + '</td><td class="amt money">' + usd(e.money) + '</td><td class="num">' + (e.winners || dash) + '</td><td class="amt money paid">' + (payout(e) ? usd(payout(e)) : dash) + '</td></tr>'))
     + '<p class="note">Player Earnings is the prize money your golfers have won, and it decides the Season Pot. Payout Earnings is what you\'ve won from the pool. Ties break on wins, then money at the majors and THE PLAYERS, then best single tournament. Tap a team to see its season.</p>');

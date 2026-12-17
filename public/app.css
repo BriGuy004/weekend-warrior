@@ -494,3 +494,17 @@ main>section:first-child{margin-top:6px}
 .center .pagehead p{text-wrap:balance}
 /* four short columns: keep them close instead of filling the page */
 .seasont{max-width:640px;margin:0 auto}
+/* the weekly board: columns close together, centered under the cards */
+.weekb{max-width:780px;margin:0 auto}
+@media(min-width:621px){.weekb td.pick{width:1%;white-space:nowrap;padding-right:28px}}
+
+/* ---------- every title and subtitle centered: on the page, or on its card ---------- */
+.pagehead{text-align:center}
+.pagehead p{margin-left:auto;margin-right:auto;text-wrap:balance}
+h2.eyebrow{flex-direction:column;align-items:center;gap:4px;text-align:center}
+h2.eyebrow .rule{display:none}
+.card h3,.mini h3,.rules h2,.fund h3,.jp-main .lbl,.deadline .lbl{text-align:center}
+.jp-main{text-align:center}
+/* column headers centered, and each column's figures under them */
+.tbl th,.tbl td,.tbl .num,.tbl .amt,.tbl th.num,.tbl th.amt{text-align:center}
+.tbl .pos{text-align:center}
