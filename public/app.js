@@ -101,7 +101,10 @@ function jackpotResult(w) {
 /* ---------- HOME ---------- */
 function home() {
   const w = live(), you = S.entries[YOU], mine = w.rows[YOU], set = !!mine.pick;
-  const mini = (t, href, rows) => '<a class="card mini" href="'+href+'"><h3>'+t+'</h3>' + (rows.length ? '<ol>'+rows.map(r => '<li'+(r[2]?' class="me"':'')+'><span>'+esc(r[0])+'</span><b class="money">'+r[1]+'</b></li>').join("")+'</ol>' : '<p>Nothing yet.</p>') + '</a>';
+  /* A short leaderboard card. Each row: [team, amount, is you, place]. */
+  const mini = (t, href, rows) => '<a class="card mini" href="'+href+'">' + (t ? '<h3>'+t+'</h3>' : "") + (rows.length ? '<ol>'+rows.map((r, i) => '<li data-pos="'+(r[3] || i + 1)+'" class="'+(r[2]?"me":"")+(r[3] && r[3] > rows.length ? " gap" : "")+'"><span>'+esc(r[0])+'</span><b class="money">'+r[1]+'</b></li>').join("")+'</ol>' : '<p>Nothing yet.</p>') + '</a>';
+  const top5 = S.season.slice(0, 5).map(e => [e.team, usd(e.money), e.id === YOU, e.pos]);
+  if (you.pos > 5) top5.push([you.team, usd(you.money), true, you.pos]);
   const lastRows = S.last ? [...S.last.rows].sort((a,b) => b.money - a.money).slice(0,5) : [];
   render('<section class="hero">'
     + '<p class="kick"><span class="n">WK ' + w.wk + ' / ' + LAST + '</span> ' + w.dates + '</p><h1 class="big">' + esc(w.name) + '</h1>'
@@ -111,9 +114,9 @@ function home() {
     + (w.phase === "open" ? '<a class="btn" href="/picks">' + (set ? "Change pick" : "Make your pick") + '</a>' : '<a class="btn" href="/week?wk=' + w.wk + '">See the board</a>') + '</div></section>'
     + '<section class="duo"><a class="jp-main" href="/jackpot"><h2>Purse</h2><span class="tip">Pick the winner, take the pot</span><span class="jp-amt money">' + usd(w.pot) + '</span><span class="sub">' + jackpotSentence(w) + '</span></a>'
     + deadline() + '</section>'
-    + '<section>' + eyebrow("Leaderboards", "You're " + ord(you.pos) + " of " + ENTRIES)
+    + '<section>' + eyebrow("Leaderboards")
     + '<div class="two">' + mini(S.last ? "Week " + S.last.wk + " · " + esc(S.last.name) : "Last week", "/week", lastRows.map(r => [TEAMS[r.entry], usd(r.money), r.entry === YOU]))
-    + mini("Season Pot · winner takes " + usd(ENTRIES * POT_SHARE), "/season", S.season.slice(0,5).map(e => [e.team, usd(e.money), e.id === YOU])) + '</div></section>');
+    + mini("", "/season", top5) + '</div></section>');
   startClock();
 }
 

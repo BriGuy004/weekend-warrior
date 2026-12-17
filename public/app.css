@@ -553,3 +553,8 @@ h2.eyebrow .rule{display:none}
 #odds-note{text-align:center}
 #of textarea{width:100%;background:var(--turf-deep);color:var(--chalk);border:1px solid var(--turf-line);border-radius:12px;padding:12px;font:400 15px/1.5 "IBM Plex Mono",monospace;resize:vertical}
 #of .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+/* home leaderboards: places come from the data, so your own row can show 47 */
+.mini li::before{content:attr(data-pos);width:22px;flex:none}
+.mini li.gap{margin-top:6px;padding-top:12px;border-top:1px dashed var(--turf-line)}
+.mini li.me{color:var(--gorse);font-weight:700}
