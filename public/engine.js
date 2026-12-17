@@ -89,7 +89,7 @@ const WD_PLAN = { 10:6007 };
 
 /* ---------- saved state ---------- */
 const KEY = "ww27-prototype-v1";
-const freshState = () => ({ week: 11, phase: "open", picks: {}, money: {}, unpaid: [17, 33, 46] });
+const freshState = () => ({ week: 11, phase: "open", picks: {}, money: {}, unpaid: [17, 33, 46], odds: {} });
 let state = freshState();
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.week) state = { ...freshState(), ...s }; } catch { /* start fresh */ }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private window: lasts until you leave the page */ } }
@@ -249,6 +249,33 @@ function rank(list) {
   s.forEach((e, i) => { e.pos = i + 1; });
   return s;
 }
+
+/* ---------- betting odds ----------
+   Winner odds for a week, American style (+450 means $100 wins $450). The commissioner imports
+   a fresh list the day before the tournament; until then every week has sample odds. */
+function sampleOdds(wk) {
+  const r = rng(wk * 911), o = {};
+  for (const g of FIELD) {
+    const s = str(g.id), base = g.id in STRONG ? 15000 / (s * s) : 4000 + r() * 30000;
+    o[g.id] = Math.max(300, Math.round(base * (0.75 + r() * 0.5) / 50) * 50);
+  }
+  return o;
+}
+const oddsFor = wk => (state.odds[wk] && state.odds[wk].list) || sampleOdds(wk);
+const oddsText = n => n == null ? "—" : n > 0 ? "+" + n : String(n);
+/* Chance the odds imply, so +450 and -120 sort correctly against each other. */
+const oddsChance = n => n == null ? -1 : n > 0 ? 100 / (n + 100) : -n / (-n + 100);
+/* "+450", "450", "-120", "9/2" or "5.5" (decimal) to American. Null when it isn't odds. */
+function parseOdds(t) {
+  t = String(t).trim().replace(/^\+/, "");
+  let m = t.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if (m) { const d = +m[1] / +m[2]; return d >= 1 ? Math.round(d * 100) : Math.round(-100 / d); }
+  if (/^-?\d+$/.test(t)) { const n = +t; return Math.abs(n) >= 100 ? n : null; }
+  if (/^\d+\.\d+$/.test(t)) { const d = +t - 1; return d >= 1 ? Math.round(d * 100) : Math.round(-100 / d); }
+  return null;
+}
+/* Golfer names as a sportsbook might spell them: no accents, no dots, any case. */
+const nameKey = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[.'’]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
 
 /* Why an entry can't take this pick, or null when it can. The same check runs for you and for the commissioner. */
 function pickProblem(entry, pick, alt) {

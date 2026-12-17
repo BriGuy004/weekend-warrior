@@ -545,3 +545,11 @@ h2.eyebrow .rule{display:none}
 .mine .stats .k{font-size:13px;color:#b9cbc1}
 .mine .stats b{font-family:"IBM Plex Mono",monospace;font-size:28px;line-height:1.1;color:var(--chalk)}
 .mine .stats b b{font-size:inherit!important}
+
+/* ---------- sort the field: A to Z or by betting odds ---------- */
+.chips.sort{align-items:center;gap:4px;width:100%;justify-content:center}
+.chips.sort span{font-size:13px;color:#b9cbc1;margin-right:4px}
+.g .odds{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:15px;color:var(--gorse);flex:none}
+#odds-note{text-align:center}
+#of textarea{width:100%;background:var(--turf-deep);color:var(--chalk);border:1px solid var(--turf-line);border-radius:12px;padding:12px;font:400 15px/1.5 "IBM Plex Mono",monospace;resize:vertical}
+#of .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}

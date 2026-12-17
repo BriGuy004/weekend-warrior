@@ -118,7 +118,9 @@ function home() {
 }
 
 /* ---------- PICKS ---------- */
-let sel = null, slot = "pick", filter = "all", editing = false;
+let sel = null, slot = "pick", filter = "all", editing = false, order = "az";
+/* When a list of odds came in, in words. */
+const stamp = X => new Date(X.at).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 function picks() {
   const w = live(), saved = w.rows[YOU], you = S.entries[YOU];
   if (!sel) { sel = { pick: saved.pick, alt: saved.alt }; editing = !saved.pick; }
@@ -130,7 +132,9 @@ function picks() {
     + '<p class="sub" id="state-sub"></p><div class="acts"><button class="btn ghost" id="change" type="button">Change</button><button class="btn" id="lock" type="button">Lock in</button></div></div>'
     + (open ? '<section>' + '<div class="center fieldhead"><h2>' + esc((/^the /i.test(w.name) ? "" : "The ") + w.name) + ' Field</h2><p id="hdr-count"></p></div>'
     + '<div class="sheet-head"><input class="search" id="q" type="search" placeholder="Search the field" aria-label="Search the field"><span class="count"><b id="c-live"></b> you can still use · <b id="c-used"></b> burned</span>'
-    + '<div class="chips" role="group" aria-label="Filter the field">' + [["all","All"],["live","Available"],["used","Burned"]].map(([f,l]) => '<button class="chip" type="button" data-f="'+f+'">'+l+'</button>').join("") + '</div></div><ul class="field" id="field"></ul></section>' : "")
+    + '<div class="chips" role="group" aria-label="Filter the field">' + [["all","All"],["live","Available"],["used","Burned"]].map(([f,l]) => '<button class="chip" type="button" data-f="'+f+'">'+l+'</button>').join("") + '</div>'
+    + '<div class="chips sort" role="group" aria-label="Sort the field"><span>Sort</span>' + [["az","A to Z"],["odds","Betting odds"]].map(([f,l]) => '<button class="chip" type="button" data-o="'+f+'">'+l+'</button>').join("") + '</div></div><ul class="field" id="field"></ul>'
+    + '<p class="note" id="odds-note"></p></section>' : "")
     + '<section>' + eyebrow("Your burn card", burned + " burned · " + usd(you.money) + " banked") + burnCard(you) + '</section>');
   paint();
   $$(".slot").forEach(b => b.onclick = () => { slot = b.dataset.slot; paint(); });
@@ -140,7 +144,7 @@ function picks() {
     state.picks[state.week + ":" + YOU] = { ...sel }; save(); S = buildSeason(); editing = false; paint();
     toast(GOLFER.get(sel.pick).name + " is in for week " + state.week + ".");
   };
-  if (open) { $("#q").oninput = paintField; $$(".chip").forEach(c => c.onclick = () => { filter = c.dataset.f; paintField(); }); }
+  if (open) { $("#q").oninput = paintField; $$("[data-f]").forEach(c => c.onclick = () => { filter = c.dataset.f; paintField(); }); $$("[data-o]").forEach(c => c.onclick = () => { order = c.dataset.o; paintField(); }); }
 }
 function paint() {
   const open = live().phase === "open", edit = open && editing;
@@ -157,15 +161,20 @@ function paint() {
 }
 function paintField() {
   const q = $("#q").value.trim().toLowerCase(), used = S.entries[YOU].used, edit = editing;
+  const odds = oddsFor(state.week);
   const rows = FIELD.filter(g => g.name.toLowerCase().includes(q) && (filter === "all" || (filter === "used") === used.has(g.id)));
+  if (order === "odds") rows.sort((a, b) => oddsChance(odds[b.id]) - oddsChance(odds[a.id]) || a.name.localeCompare(b.name));
   $("#field").innerHTML = rows.map(g => {
     const wk = used.get(g.id), role = sel.pick === g.id ? "pick" : sel.alt === g.id ? "alt" : "";
     return '<li><button type="button" class="g' + (wk ? " used" : "") + (role ? " sel" : "") + '" data-id="' + g.id + '"' + (wk ? ' aria-disabled="true"' : "") + '>'
       + (g.headshot ? '<img class="pic" src="' + photo(g) + '" alt="" width="64" height="64" loading="lazy">' : '<span class="pic"></span>') + '<span class="nm">' + esc(g.name) + '</span>'
-      + (wk ? '<span class="stamp">WK ' + wk + '</span>' : role ? '<span class="tag ' + role + '">' + role.toUpperCase() + '</span>' : '<span class="ctry">' + esc(g.flag || "") + '</span>') + '</button></li>';
+      + (wk ? '<span class="stamp">WK ' + wk + '</span>' : role ? '<span class="tag ' + role + '">' + role.toUpperCase() + '</span>' : order === "odds" ? '<span class="odds">' + oddsText(odds[g.id]) + '</span>' : '<span class="ctry">' + esc(g.flag || "") + '</span>') + '</button></li>';
   }).join("") || '<li class="none">No golfers match.</li>';
   $("#c-used").textContent = used.size; $("#c-live").textContent = FIELD.length - used.size; $("#hdr-count").textContent = rows.length + " shown";
-  $$(".chip").forEach(c => { c.classList.toggle("on", c.dataset.f === filter); c.setAttribute("aria-pressed", c.dataset.f === filter); });
+  $$("[data-f]").forEach(c => { c.classList.toggle("on", c.dataset.f === filter); c.setAttribute("aria-pressed", c.dataset.f === filter); });
+  $$("[data-o]").forEach(c => { c.classList.toggle("on", c.dataset.o === order); c.setAttribute("aria-pressed", c.dataset.o === order); });
+  const imp = state.odds[state.week];
+  $("#odds-note").textContent = order !== "odds" ? "" : imp ? "Odds to win, updated " + stamp(imp) + "." : "Sample odds to win. The real odds go up the day before the tournament.";
   $("#field").onclick = e => {
     const b = e.target.closest(".g"); if (!b) return; const id = +b.dataset.id;
     if (used.has(id)) return toast("You used " + GOLFER.get(id).name + " in week " + used.get(id) + ".");
@@ -285,6 +294,8 @@ function admin() {
     + (missing.length ? '<ul class="pickstat">' + missing.map(r => '<li>' + team(r.entry) + (over ? "<span>$0</span>" : '<button class="lnk" type="button" data-who="' + r.entry + '" aria-label="Enter pick for ' + esc(TEAMS[r.entry]) + '">Enter pick</button>') + '</li>').join("") + '</ul>' : '<p class="note">Everyone is in.</p>') + '</section>'
     + (over ? "" : '<section id="enter">' + eyebrow("Enter a pick for a team") + '<p class="note top">For a pick that came in by text or email. The no-repeat rule still applies, so burned golfers aren\'t listed.' + (showPick ? "" : " Existing picks stay hidden from you too until the first tee.") + '</p><form class="form" id="pf"><label>Team<select id="f-team">' + TEAMS.map((t,i) => '<option value="'+i+'"'+(i===ent?" selected":"")+'>'+esc(t)+(w.rows[i].pick ? " (picked)" : "")+'</option>').join("") + '</select></label><label>Golfer<select id="f-pick"><option value="">Choose</option>' + free.map(g => opt(g.id, showPick ? row.pick : 0)).join("") + '</select></label><label>Alternate<select id="f-alt"><option value="">Choose</option>' + free.map(g => opt(g.id, showPick ? row.alt : 0)).join("") + '</select></label><button class="btn">Save pick</button></form></section>')
     + (graded ? '<section>' + eyebrow("Correct official money", "Week " + graded.wk + " · " + esc(graded.name)) + '<p class="note top">If the feed is wrong, type the right number. Every leaderboard updates.</p><form class="form" id="mf"><label>Golfer<select id="m-g">' + graded.order.slice(0, CUT).map(id => '<option value="'+id+'">'+nm(id)+' · '+usd(graded.moneyOf(id))+'</option>').join("") + '</select></label><label>Official money ($)<input id="m-v" type="number" min="0" step="1" required></label><button class="btn">Save</button></form></section>' : "")
+    + (w.phase === "open" ? '<section id="odds">' + eyebrow("Betting odds", "Week " + w.wk + " · " + esc(w.name)) + '<p class="note top">' + (state.odds[w.wk] ? "Imported " + stamp(state.odds[w.wk]) + ", " + plural(Object.keys(state.odds[w.wk].list).length, "golfer") + ". Players can sort the field by these." : "Showing sample odds. Paste the sportsbook's winner odds the day before the tournament, one golfer per line, like <b>Scottie Scheffler +450</b> or <b>Rory McIlroy, 9/1</b>.") + '</p>'
+    + '<form id="of"><textarea id="o-txt" rows="6" aria-label="Odds, one golfer per line" placeholder="Scottie Scheffler +450&#10;Rory McIlroy +900&#10;Xander Schauffele 12/1"></textarea><div class="acts"><button class="btn" type="submit">Import odds</button>' + (state.odds[w.wk] ? '<button class="btn ghost" type="button" id="o-clear">Back to sample odds</button>' : "") + '</div></form><p class="note" id="o-miss"></p></section>' : "")
     + '<section>' + eyebrow("Entries and payments", paidN + " of " + ENTRIES + " paid · " + usd(paidN * 100) + " of " + usd(ENTRIES * 100)) + '<input class="search" id="pq" type="search" placeholder="Find a team" aria-label="Find a team"><ul class="pickstat pay" id="pay"></ul></section>'
     + '<section>' + eyebrow("Prototype") + '<div class="state"><p class="sub">Puts the sample season back to week 11 and clears your changes on this device.</p><button class="btn ghost" id="reset" type="button">Reset sample season</button></div></section>');
 
@@ -303,6 +314,18 @@ function admin() {
   const pay = () => { const q = $("#pq").value.trim().toLowerCase(); $("#pay").innerHTML = TEAMS.map((t,i) => [t,i]).filter(([t]) => t.toLowerCase().includes(q)).sort((a,b) => state.unpaid.includes(b[1]) - state.unpaid.includes(a[1])).map(([t,i]) => { const u = state.unpaid.includes(i); return '<li class="' + (u ? "" : "in") + '">' + team(i) + '<button class="lnk" type="button" data-pay="' + i + '" aria-label="' + esc(t) + (u ? ': mark paid' : ': mark unpaid') + '">' + (u ? "Mark paid" : "Paid ✓") + '</button></li>'; }).join("") || '<li>No team matches.</li>'; };
   pay(); $("#pq").oninput = pay;
   $("#pay").onclick = e => { const b = e.target.closest("[data-pay]"); if (!b) return; const i = +b.dataset.pay, u = state.unpaid.includes(i); state.unpaid = u ? state.unpaid.filter(x => x !== i) : [...state.unpaid, i]; redo(TEAMS[i] + (u ? " marked paid." : " marked unpaid.")); };
+  if ($("#of")) {
+    $("#of").onsubmit = e => { e.preventDefault();
+      const byName = new Map(FIELD.map(g => [nameKey(g.name), g.id])), list = {}, miss = [];
+      for (const line of $("#o-txt").value.split("\n")) { const t = line.trim(); if (!t) continue;
+        const m = t.match(/^(.*?)[\s,\t]+([+-]?\d+(?:\.\d+)?(?:\s*\/\s*\d+)?)\s*$/), id = m && byName.get(nameKey(m[1].replace(/[,\t\s]+$/, ""))), o = m && parseOdds(m[2]);
+        if (id && o != null) list[id] = o; else miss.push(t); }
+      if (!Object.keys(list).length) return toast("No golfers matched. Use one line per golfer: name, then odds.");
+      state.odds[w.wk] = { at: Date.now(), list }; redo(plural(Object.keys(list).length, "golfer") + " imported for week " + w.wk + ".");
+      if (miss.length) $("#o-miss").textContent = "Not matched (" + miss.length + "): " + miss.slice(0, 12).join(" · ") + (miss.length > 12 ? " …" : "") + ". Golfers with no odds sort last.";
+      $("#odds").scrollIntoView({ block: "center" }); };
+    if ($("#o-clear")) $("#o-clear").onclick = () => { delete state.odds[w.wk]; redo("Back to sample odds for week " + w.wk + "."); };
+  }
   $("#reset").onclick = () => { state = freshState(); who = null; redo("Back to week 11."); scrollTo(0, 0); };
 }
 
