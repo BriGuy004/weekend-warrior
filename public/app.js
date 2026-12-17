@@ -226,14 +226,17 @@ function jackpot() {
 /* ---------- POPULAR ---------- */
 function popular(n) {
   const weeks = S.weeks.filter(w => w.phase !== "open"), k = askedWeek(n) || weeks[weeks.length - 1].wk, w = weeks.find(x => x.wk === k);
-  const head = title("Popular picks", "Who the pool rode, one row per golfer.") + weekSelect(k);
+  const head = '<div class="center">' + title("Popular picks", "Who the pool rode, and how many teams picked each golfer.") + weekSelect(k) + '</div>';
   if (!w) { render(head + '<div class="notice"><b>Nothing to show yet.</b> Picks stay hidden until the first tee of ' + esc(SLATE[k - 1].name) + ", " + SLATE[k - 1].dates + '.</div>'); return onWeek(popular); }
   const by = new Map(); w.rows.forEach(r => { if (r.played) by.set(r.played, [...(by.get(r.played) || []), r.entry]); });
-  const list = [...by].sort((a,b) => b[1].length - a[1].length), max = list[0][1].length;
+  const list = [...by].sort((a,b) => b[1].length - a[1].length);
   const burned = new Map(); S.entries.forEach(e => e.used.forEach((_, id) => burned.set(id, (burned.get(id) || 0) + 1)));
   const top = [...burned].sort((a,b) => b[1] - a[1]).slice(0, 12);
   render(head
-    + '<ul class="pop">' + list.map(([id, t]) => '<li><div class="poprow"><b>' + nm(id) + '</b><span class="bar2"><i style="width:' + (t.length / max * 100) + '%"></i></span><span class="money">' + t.length + '</span></div><p>' + t.map(team).join(", ") + (w.phase === "final" ? '<span class="dim2"> · ' + (w.moneyOf(id) ? usd(w.moneyOf(id)) : "missed cut") + '</span>' : "") + '</p></li>').join("") + '</ul>'
+    + '<ul class="popg">' + list.map(([id, t]) => { const g = GOLFER.get(id);
+      return '<li>' + (g.headshot ? '<img src="' + photo(g, 280, 204) + '" alt="" width="120" height="120" loading="lazy">' : '<span class="nopic"></span>') + '<b class="nm">' + nm(id) + '</b>'
+        + '<span class="n money">' + t.length + '</span><span class="k">' + (t.length === 1 ? "pick" : "picks") + '</span>'
+        + (w.phase === "final" ? '<span class="won">' + (w.moneyOf(id) ? usd(w.moneyOf(id)) : "missed cut") + '</span>' : "") + '</li>'; }).join("") + '</ul>'
     + '<section>' + eyebrow("Most burned this season", "Teams who can't use him again") + '<ul class="pickstat">' + top.map(([id,c]) => '<li><span class="gn">' + nm(id) + '</span><span class="money">' + c + ' of ' + ENTRIES + '</span></li>').join("") + '</ul></section>'); onWeek(popular);
 }
 
