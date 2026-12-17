@@ -30,7 +30,7 @@ function shell() {
     '<div class="sample">Prototype · <b>sample data, nothing is wired up</b></div>'
     + (page === "home" ? '<header class="mark"><img src="/logo.webp" width="860" height="574" alt="The Weekend Warrior 2027"></header>' : "")
     + '<div class="bar"><a class="bar-logo" href="/" aria-label="Home"><img src="/logo-sm.webp" alt="" height="40" width="60"></a><nav aria-label="More pages">'
-    + TOP.map(([k,h,l]) => '<a href="'+h+'"'+cur(k)+'>'+l+'</a>').join("") + '</nav></div>');
+    + TOP.map(([k,h,l]) => '<a href="'+h+'"'+cur(k)+'>'+l+'</a>').join("") + '<a href="/signin">Sign out</a></nav></div>');
   document.body.insertAdjacentHTML("beforeend",
     '<nav class="tabs" aria-label="Main"><ul>' + TABS.map(([k,h,l]) => '<li><a href="'+h+'"'+cur(k)+'><svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[k]+'</svg>'+l+'</a></li>').join("") + '</ul></nav>'
     + '<div id="toast" role="status" aria-live="polite"></div>');

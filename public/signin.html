@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B4A2F">
+<title>Sign in · The Weekend Warrior 2027 (prototype)</title>
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;1,700&family=Archivo+Black&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body class="signin">
+<!--
+  PROTOTYPE: the look of the front door, not a lock. No page checks for a
+  session, and this form sends and stores nothing. The fields have no names and
+  the button only goes to Home. Real sign-in comes with the real build.
+-->
+<main>
+  <h1 class="sr">Sign in to The Weekend Warrior 2027</h1>
+  <img src="/logo.webp" alt="The Weekend Warrior 2027" width="860" height="574">
+  <form id="signin" autocomplete="off">
+    <label for="username">Username</label>
+    <input id="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="off">
+    <button class="btn">Sign in</button>
+    <p>Invite only</p>
+    <p class="proto">Prototype: leave these blank and press Sign in. Please don't type a real password.</p>
+  </form>
+</main>
+<script>
+document.getElementById("signin").onsubmit = e => { e.preventDefault(); e.target.reset(); location.href = "/"; };
+</script>
+</body>
+</html>

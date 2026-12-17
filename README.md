@@ -10,6 +10,7 @@ are kept in that browser only.
 |---|---|
 | `engine.js` | The slate, the rules and the simulated season. Every page reads from it. |
 | `app.js` | The pages: home, picks, week, season, jackpot, popular, schedule, team, admin |
+| `signin.html` | The sign-in screen. Looks only: no page requires it, and it sends and stores nothing |
 | `rules.html` | The rules, from the 2027 launch sheet |
 | `field.js` | Sample golfers |
 | `app.css` | Styles |
