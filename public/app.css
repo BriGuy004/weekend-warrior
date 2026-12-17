@@ -450,3 +450,21 @@ main>section:first-child{margin-top:6px}
   .signin label{margin-bottom:6px}
   .signin input{min-height:48px;margin-bottom:14px;font-size:16px}.signin .btn{min-height:48px}
 }
+
+/* ---------- picks page: one centered card, two big faces ---------- */
+.pickcard{max-width:720px;margin:0 auto;padding:22px;flex-direction:column;gap:18px;text-align:center}
+.pickcard .slots{gap:14px}
+.pickcard .slot{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 14px 20px}
+.pickcard .slot .k{font-size:15px;margin-bottom:14px}
+.face{width:min(190px,100%);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#dde7e0;margin-bottom:16px}
+.face:empty{background:transparent;border:2px dashed var(--turf-line)}
+.face img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+.pickcard .slot strong{font-size:clamp(17px,3.6vw,25px);line-height:1.15;white-space:normal;max-width:100%}
+.pickcard .slot strong.empty{font-size:16px}
+.pickcard .sub{flex:none;min-width:0;max-width:52ch;font-size:15px}
+.pickcard .acts{justify-content:center}
+.pickcard .btn{min-width:200px;min-height:52px;font-size:17px}
+.fieldhead{margin-bottom:18px}
+.fieldhead h2{font-size:clamp(24px,4.6vw,34px);line-height:1.1;text-wrap:balance}
+.fieldhead p{margin:6px 0 0;color:var(--gorse);font-weight:600;font-size:14px}
+@media(max-width:620px){.pickcard{padding:14px}.pickcard .slots{gap:10px}.pickcard .slot{padding:14px 8px 16px}}

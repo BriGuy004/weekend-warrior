@@ -6,8 +6,8 @@ const plural = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
 const nm = id => esc(GOLFER.get(id).name);
 const ord = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th","st","nd","rd"][n % 10] || "th");
 const dash = '<span class="dim">—</span>';
-/* ESPN's resizer: a 176px photo instead of the full-size file. */
-const photo = g => g.headshot.startsWith("/") ? g.headshot : g.headshot.replace("espncdn.com/i/", "espncdn.com/combiner/i?img=/i/") + "&w=176&h=128";
+/* ESPN's resizer: a 176px photo instead of the full-size file. The pick card asks for a larger one. */
+const photo = (g, w = 176, h = 128) => g.headshot.startsWith("/") ? g.headshot : g.headshot.replace("espncdn.com/i/", "espncdn.com/combiner/i?img=/i/") + "&w=" + w + "&h=" + h;
 const team = id => '<a class="tm" href="/team?id=' + id + '">' + esc(TEAMS[id]) + '</a>';
 const page = document.body.dataset.page;
 const params = new URLSearchParams(location.search);
@@ -112,16 +112,16 @@ function picks() {
   const w = live(), saved = w.rows[YOU], you = S.entries[YOU];
   if (!sel) { sel = { pick: saved.pick, alt: saved.alt }; editing = !saved.pick; }
   const open = w.phase === "open", burned = [...you.used].filter(([,k]) => k <= w.wk).length;
-  render(title("Your pick", "Week " + w.wk + " · " + esc(w.name) + " · " + w.dates)
-    + '<div class="tourn"><div class="state" id="state"><div class="slots" role="group" aria-label="Your pick and alternate">'
-    + '<button class="slot" data-slot="pick" type="button"><span class="k">Your pick</span><strong id="s-pick"></strong></button>'
-    + '<button class="slot" data-slot="alt" type="button"><span class="k">Alternate</span><strong id="s-alt"></strong></button></div>'
-    + '<p class="sub" id="state-sub"></p><div class="acts"><button class="btn ghost" id="change" type="button">Change</button><button class="btn" id="lock" type="button">Lock in</button></div></div>' + deadline() + '</div>'
-    + (open ? '<section>' + eyebrow("The field", '<span id="hdr-count"></span>')
+  render('<div class="center">' + title("Your pick") + '</div>'
+    + '<div class="state pickcard" id="state"><div class="slots" role="group" aria-label="Your pick and alternate">'
+    + '<button class="slot" data-slot="pick" type="button"><span class="k">Your pick</span><span class="face" id="f-pick"></span><strong id="s-pick"></strong></button>'
+    + '<button class="slot" data-slot="alt" type="button"><span class="k">Alternate</span><span class="face" id="f-alt"></span><strong id="s-alt"></strong></button></div>'
+    + '<p class="sub" id="state-sub"></p><div class="acts"><button class="btn ghost" id="change" type="button">Change</button><button class="btn" id="lock" type="button">Lock in</button></div></div>'
+    + (open ? '<section>' + '<div class="center fieldhead"><h2>' + esc((/^the /i.test(w.name) ? "" : "The ") + w.name) + ' Field</h2><p id="hdr-count"></p></div>'
     + '<div class="sheet-head"><input class="search" id="q" type="search" placeholder="Search the field" aria-label="Search the field"><span class="count"><b id="c-live"></b> you can still use · <b id="c-used"></b> burned</span>'
     + '<div class="chips" role="group" aria-label="Filter the field">' + [["all","All"],["live","Available"],["used","Burned"]].map(([f,l]) => '<button class="chip" type="button" data-f="'+f+'">'+l+'</button>').join("") + '</div></div><ul class="field" id="field"></ul></section>' : "")
     + '<section>' + eyebrow("Your burn card", burned + " burned · " + usd(you.money) + " banked") + burnCard(you) + '</section>');
-  startClock(); paint();
+  paint();
   $$(".slot").forEach(b => b.onclick = () => { slot = b.dataset.slot; paint(); });
   $("#change").onclick = () => { editing = true; slot = "pick"; paint(); };
   $("#lock").onclick = () => {
@@ -133,7 +133,8 @@ function picks() {
 }
 function paint() {
   const open = live().phase === "open", edit = open && editing;
-  for (const k of ["pick","alt"]) { const el = $("#s-" + k); el.textContent = sel[k] ? GOLFER.get(sel[k]).name : !open ? "None" : k === "pick" ? "Choose a golfer" : "Choose a backup"; el.classList.toggle("empty", !sel[k]); }
+  for (const k of ["pick","alt"]) { const el = $("#s-" + k); el.textContent = sel[k] ? GOLFER.get(sel[k]).name : !open ? "None" : k === "pick" ? "Choose a golfer" : "Choose a backup"; el.classList.toggle("empty", !sel[k]);
+    const g = GOLFER.get(sel[k]); $("#f-" + k).innerHTML = g && g.headshot ? '<img src="' + photo(g, 420, 305) + '" alt="">' : ""; }
   $$(".slot").forEach(b => { b.disabled = !edit; b.classList.toggle("on", edit && b.dataset.slot === slot); b.setAttribute("aria-pressed", edit && b.dataset.slot === slot); });
   $("#state").classList.toggle("locked", !edit && !!sel.pick);
   $("#lock").hidden = !edit; $("#change").hidden = !open || edit; $("#lock").disabled = !(sel.pick && sel.alt);
