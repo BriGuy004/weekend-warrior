@@ -508,3 +508,12 @@ h2.eyebrow .rule{display:none}
 /* column headers centered, and each column's figures under them */
 .tbl th,.tbl td,.tbl .num,.tbl .amt,.tbl th.num,.tbl th.amt{text-align:center}
 .tbl .pos{text-align:center}
+
+/* Season Pot: the same photo either side, both pointing in at the money */
+.seasonhead .potcard{max-width:700px;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px}
+.potcard img{width:190px;height:auto;aspect-ratio:420/401;object-fit:cover;border-radius:12px;flex:none}
+.potcard img.flip{transform:scaleX(-1)}
+.potcard div{flex:1;min-width:0}
+.potcard h3{font-size:17px}
+.seasonhead .potcard .holder{font-size:clamp(28px,5vw,44px)}
+@media(max-width:620px){.seasonhead .potcard{gap:10px;padding:12px}.potcard img{width:min(30%,120px)}.potcard h3{font-size:14px}.seasonhead .potcard .holder{font-size:22px}}
