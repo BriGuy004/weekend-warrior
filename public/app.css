@@ -408,3 +408,5 @@ main>section:first-child{margin-top:6px}
 .g .pic{background:#dde7e0}
 @media(max-width:430px){.wksel select{padding:0 4px;font-size:15px}}
 @media(max-width:380px){.wksel select{font-size:13.5px}}
+/* stat cards read as scoreboards: centered */
+.wkcards .card,.three .card{text-align:center}
