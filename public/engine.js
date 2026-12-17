@@ -39,6 +39,21 @@ const LOGOS = {
   13: "13-rbc-heritage.webp",
   14: "14-cj-cup-byron-nelson.webp",
   15: "15-valspar-championship.webp",
+  16: "16-truist-championship.webp",
+  17: "17-pga-championship.webp",
+  18: "18-charles-schwab-challenge.webp",
+  19: "19-memorial-tournament.webp",
+  20: "20-rbc-canadian-open.webp",
+  21: "21-us-open.webp",
+  22: "22-travelers-championship.webp",
+  23: "23-john-deere-classic.webp",
+  24: "24-genesis-scottish-open.webp",
+  25: "25-the-open-championship.webp",
+  26: "26-3m-open.webp",
+  27: "27-sompo-championship.webp",
+  28: "28-go-by-raymond-james.webp",
+  29: "29-fedex-st-jude-championship.webp",
+  30: "30-bmw-championship.webp",
 };
 
 const LAST = SLATE.length, POT_SHARE = 50, YOU = 0;
