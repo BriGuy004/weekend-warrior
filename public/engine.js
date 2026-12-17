@@ -32,6 +32,13 @@ const LOGOS = {
   6: "06-cognizant-classic.webp",
   7: "07-cadillac-championship.webp",
   8: "08-the-players-championship.webp",
+  9: "09-arnold-palmer-invitational.webp",
+  10: "10-texas-childrens-houston-open.webp",
+  11: "11-valero-texas-open.webp",
+  12: "12-masters-tournament.webp",
+  13: "13-rbc-heritage.webp",
+  14: "14-cj-cup-byron-nelson.webp",
+  15: "15-valspar-championship.webp",
 };
 
 const LAST = SLATE.length, POT_SHARE = 50, YOU = 0;
