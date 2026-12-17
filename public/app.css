@@ -517,3 +517,7 @@ h2.eyebrow .rule{display:none}
 .potcard h3{font-size:17px}
 .seasonhead .potcard .holder{font-size:clamp(28px,5vw,44px)}
 @media(max-width:620px){.seasonhead .potcard{gap:10px;padding:12px}.potcard img{width:min(30%,120px)}.potcard h3{font-size:14px}.seasonhead .potcard .holder{font-size:22px}}
+/* the amount alone, as big as the space between the photos allows */
+.seasonhead .potcard{max-width:780px}
+.seasonhead .potcard .holder{font-size:clamp(30px,8vw,64px);line-height:1;white-space:nowrap}
+@media(max-width:620px){.potcard img{width:26%}.seasonhead .potcard .holder{font-size:clamp(24px,8vw,32px)}}
