@@ -79,6 +79,30 @@ let state = freshState();
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.week) state = { ...freshState(), ...s }; } catch { /* start fresh */ }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private window: lasts until you leave the page */ } }
 
+/*
+  Sample scores to par for a finishing order: the leader is out in front alone,
+  the rest bunch up behind. Equal scores share a place, and share its money.
+  `cut` = where the field was cut, or 0 while everyone is still playing.
+*/
+function scoreboard(order, seed, best, cut) {
+  const q = rng(seed), board = new Map(), score = [];
+  let x = best - Math.floor(q() * 7);
+  order.forEach((id, i) => {
+    if (cut && i === cut) x = 1;                                   // missed the cut: two rounds only
+    else if (i === 1) x += 1 + Math.floor(q() * 2.4);
+    else if (i) x += q() < (i < 12 ? .5 : cut ? .24 : .13) ? 1 : 0;
+    score.push(x);
+  });
+  for (let i = 0; i < order.length;) {
+    let j = i + 1;
+    while (j < order.length && score[j] === score[i] && j !== cut) j++;
+    for (let k = i; k < j; k++) board.set(order[k], { finish: i + 1, tied: j - i, score: score[k], cut: !!cut && i >= cut, back: score[k] - score[0] });
+    i = j;
+  }
+  board.lead = score[1] - score[0];
+  return board;
+}
+
 /* ---------- repeatable randomness ---------- */
 function rng(seed) {
   let a = (seed * 2654435761) >>> 0;
@@ -137,6 +161,12 @@ function buildSeason() {
       }
     }
 
+    if (phase === "locked") {                      // in play: a sample look at the board after two rounds
+      const lr = rng(t.wk * 577);
+      wk.board = scoreboard(FIELD.filter(g => g.id !== wk.wd).map(g => [g.id, Math.pow(lr(), 1 / str(g.id))]).sort((x, y) => y[1] - x[1]).map(x => x[0]), t.wk * 331, -7, 0);
+      for (const row of wk.rows) row.finish = row.played ? wk.board.get(row.played).finish : null;
+    }
+
     const add = t.tier * ENTRIES;
     pot += add;
     wk.add = add; wk.pot = pot; wk.carried = pot - add;
@@ -150,12 +180,18 @@ function buildSeason() {
       const win = order.find(id => (n.get(id) || 0) === want) ?? order[0];
       order.splice(order.indexOf(win), 1); order.unshift(win);
       wk.order = order;
-      const finish = new Map(order.map((id, i) => [id, i + 1]));
-      wk.moneyOf = id => state.money[t.wk + ":" + id] ?? (finish.get(id) <= CUT ? Math.round(wk.purse * PAY[finish.get(id) - 1] / 100) : 0);
+      const board = wk.board = scoreboard(order, t.wk * 313, -12, CUT);
+      wk.moneyOf = id => {
+        const b = board.get(id), fixed = state.money[t.wk + ":" + id];
+        if (fixed !== undefined) return fixed;
+        if (!b || b.cut) return 0;
+        const places = PAY.slice(b.finish - 1, b.finish - 1 + b.tied);
+        return Math.round(wk.purse * places.reduce((x, y) => x + y, 0) / b.tied / 100);
+      };
 
       for (const row of wk.rows) {
         const e = entries[row.entry];
-        row.finish = row.played ? finish.get(row.played) : null;
+        row.finish = row.played ? board.get(row.played).finish : null;
         row.money = row.played ? wk.moneyOf(row.played) : 0;
         row.won = row.finish === 1;
         e.money += row.money;
@@ -182,13 +218,7 @@ function buildSeason() {
     weeks.push(wk);
   }
 
-  /* Movement = this week's rank against the week before. */
-  const done = weeks.filter(w => w.phase === "final");
-  const last = done[done.length - 1];
-  if (last) {
-    const before = entries.map(e => ({ ...e, money: e.money - last.rows[e.id].money }));
-    rank(before); entries.forEach(e => { e.prev = before.find(b => b.id === e.id).pos; });
-  }
+  const done = weeks.filter(w => w.phase === "final"), last = done[done.length - 1];
   const season = rank(entries);
   return { entries, season, weeks, now: weeks[weeks.length - 1], last, done };
 }
