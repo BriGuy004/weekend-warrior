@@ -41,7 +41,11 @@ const eyebrow = (l, r) => '<h2 class="eyebrow">' + l + ' <span class="rule"></sp
 const table = (cls, heads, rows) => '<div class="scroller"><table class="tbl ' + cls + '"><thead><tr>' + heads.map(h => Array.isArray(h) ? '<th class="'+h[1]+'">'+h[0]+'</th>' : '<th>'+h+'</th>').join("") + '</tr></thead><tbody>' + rows.join("") + '</tbody></table></div>';
 const tier = t => '<span class="tier t' + t.tier + '">' + t.tierName + '</span>';
 const render = html => { $("#app").innerHTML = html; };
-const weekSelect = (weeks, sel) => '<label class="wksel"><span class="sr">Week</span><select id="wk">' + [...weeks].reverse().map(w => '<option value="'+w.wk+'"'+(w.wk===sel?" selected":"")+'>Week '+w.wk+' · '+esc(w.name)+'</option>').join("") + '</select></label>';
+/* All 30, in order, whichever weeks have been played. */
+const weekSelect = sel => '<label class="wksel"><span class="sr">Week</span><select id="wk">' + SLATE.map(t => '<option value="'+t.wk+'"'+(t.wk===sel?" selected":"")+'>Week '+t.wk+' · '+esc(t.name)+'</option>').join("") + '</select></label>';
+/* The top of a week's page: its logo, or its name when there isn't one yet. */
+const weekHead = t => (LOGOS[t.wk] ? '<h1 class="sr">' + esc(t.name) + '</h1><img class="tlogo" src="/tournaments/' + LOGOS[t.wk] + '" alt=""><p class="tline">' + esc(t.name) + " · " + t.dates + '</p>' : title(esc(t.name), t.dates)) + weekSelect(t.wk);
+const askedWeek = n => { const k = n || +params.get("wk"); return k >= 1 && k <= LAST ? k : 0; };
 const onWeek = fn => { $("#wk").onchange = e => { history.replaceState(null, "", "?wk=" + e.target.value); fn(+e.target.value); $("#wk").focus(); }; };
 
 /* Sample deadline, held for the visit so the clock doesn't restart on every page. */
@@ -164,7 +168,12 @@ function burnCard(e) {
 
 /* ---------- THIS WEEK ---------- */
 function week(n) {
-  const seen = S.weeks, def = S.now.phase === "open" ? (S.last || S.now) : S.now, w = seen[(n || +params.get("wk") || def.wk) - 1] || def;
+  const def = S.now.phase === "open" ? (S.last || S.now) : S.now, k = askedWeek(n) || def.wk, w = S.weeks[k - 1];
+  if (!w) {                                      // a week that hasn't opened
+    const t = SLATE[k - 1];
+    render('<div class="center">' + weekHead(t) + '</div><div class="two wkcards"><div class="card"><h3>Picks</h3><p class="holder">Not open yet</p><p class="detail">The pool is on week ' + S.now.wk + ", " + esc(S.now.name) + '</p></div><div class="card"><h3>Adds to the Champion Jackpot</h3><p class="holder money">' + usd(t.tier * ENTRIES) + '</p><p class="detail">' + t.tierName + " event, $" + t.tier + " × " + ENTRIES + ' entries, plus anything rolled over</p></div></div>');
+    return onWeek(week);
+  }
   let body;
   if (w.phase === "open") {
     const inN = w.rows.filter(r => r.pick).length;
@@ -182,8 +191,7 @@ function week(n) {
       + table("weekb", ["", "Team", "Golfer", ["Finish","num"], ["Money","amt"], ["Jackpot","amt"]], trs)
       + '<p class="note">' + nm(w.wd) + ' withdrew before teeing off, so anyone who had him got their alternate. MC = missed the cut.</p>';
   }
-  const logo = LOGOS[w.wk] ? '<img class="tlogo" src="/tournaments/' + LOGOS[w.wk] + '" alt="">' : "";
-  render('<div class="center">' + (logo ? '<h1 class="sr">' + esc(w.name) + '</h1>' + logo + '<p class="tline">' + esc(w.name) + " · " + w.dates + '</p>' : title(esc(w.name), w.dates)) + weekSelect(seen, w.wk) + '</div>' + body); onWeek(week);
+  render('<div class="center">' + weekHead(w) + '</div>' + body); onWeek(week);
 }
 
 /* ---------- SEASON ---------- */
@@ -211,12 +219,14 @@ function jackpot() {
 
 /* ---------- POPULAR ---------- */
 function popular(n) {
-  const weeks = S.weeks.filter(w => w.phase !== "open"), w = weeks.find(x => x.wk === (n || +params.get("wk"))) || weeks[weeks.length - 1];
+  const weeks = S.weeks.filter(w => w.phase !== "open"), k = askedWeek(n) || weeks[weeks.length - 1].wk, w = weeks.find(x => x.wk === k);
+  const head = title("Popular picks", "Who the pool rode, one row per golfer.") + weekSelect(k);
+  if (!w) { render(head + '<div class="notice"><b>Nothing to show yet.</b> Picks stay hidden until the first tee of ' + esc(SLATE[k - 1].name) + ", " + SLATE[k - 1].dates + '.</div>'); return onWeek(popular); }
   const by = new Map(); w.rows.forEach(r => { if (r.played) by.set(r.played, [...(by.get(r.played) || []), r.entry]); });
   const list = [...by].sort((a,b) => b[1].length - a[1].length), max = list[0][1].length;
   const burned = new Map(); S.entries.forEach(e => e.used.forEach((_, id) => burned.set(id, (burned.get(id) || 0) + 1)));
   const top = [...burned].sort((a,b) => b[1] - a[1]).slice(0, 12);
-  render(title("Popular picks", "Who the pool rode, one row per golfer. A week shows up once its picks lock.") + weekSelect(weeks, w.wk)
+  render(head
     + '<ul class="pop">' + list.map(([id, t]) => '<li><div class="poprow"><b>' + nm(id) + '</b><span class="bar2"><i style="width:' + (t.length / max * 100) + '%"></i></span><span class="money">' + t.length + '</span></div><p>' + t.map(team).join(", ") + (w.phase === "final" ? '<span class="dim2"> · ' + (w.moneyOf(id) ? usd(w.moneyOf(id)) : "missed cut") + '</span>' : "") + '</p></li>').join("") + '</ul>'
     + '<section>' + eyebrow("Most burned this season", "Teams who can't use him again") + '<ul class="pickstat">' + top.map(([id,c]) => '<li><span class="gn">' + nm(id) + '</span><span class="money">' + c + ' of ' + ENTRIES + '</span></li>').join("") + '</ul></section>'); onWeek(popular);
 }

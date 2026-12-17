@@ -17,7 +17,7 @@ const SLATE = [
   ["May 13–16","Truist Championship",2],["May 20–23","PGA Championship",3],["May 27–30","Charles Schwab Challenge",1],
   ["Jun 3–6","Memorial Tournament",2],["Jun 10–13","RBC Canadian Open",1],["Jun 17–20","U.S. Open",3],
   ["Jun 24–27","Travelers Championship",2],["Jul 1–4","John Deere Classic",1],["Jul 8–11","Genesis Scottish Open",1],
-  ["Jul 15–18","The Open Championship",3],["Jul 22–25","3M Open",1],["Jul 29–Aug 1","Sompo Napa Championship",1],
+  ["Jul 15–18","The Open Championship",3],["Jul 22–25","3M Open",1],["Jul 29–Aug 1","Sompo Championship",1],
   ["Aug 5–8","GO by Raymond James",1],["Aug 12–15","FedEx St. Jude Championship",2],["Aug 19–22","BMW Championship",2],
 ].map(([dates, name, tier], i) => ({ wk: i + 1, dates, name, tier,
   tierName: i === 7 ? "Players" : i >= 28 ? "Playoff" : { 1: "Regular", 2: "Signature", 3: "Major" }[tier] }));
