@@ -60,13 +60,24 @@ function startClock() {
 }
 const deadline = () => {
   const ph = S.now.phase;
+  if (ph === "locked") return liveCard();
   return '<div class="deadline">' + (ph === "open"
     ? '<p class="lbl">Picks close at the first tee</p><p class="clock" id="clock"></p><p class="sub">Every pick stays hidden until then. Miss it and you get $0 this week, but nobody gets burned.</p>'
-    : ph === "locked" ? '<p class="lbl">Picks are locked</p><p class="clock">In play</p><p class="sub">Everyone\'s picks are on the <a href="/week?wk=' + S.now.wk + '">Leaderboard</a>.</p>'
+    : ph === "locked" ? ""
     : '<p class="lbl">Season complete</p><p class="clock">Final</p><p class="sub">The last putt has dropped. See the <a href="/season">season standings</a>.</p>') + '</div>';
 };
 const live = () => S.now;
 
+/* Once the first golfer tees off, the countdown's spot shows your golfer, live. */
+function liveCard() {
+  const w = S.now, me = w.rows[YOU], g = me.played && GOLFER.get(me.played), b = g && w.board.get(me.played);
+  if (!b) return '<div class="deadline mine"><p class="lbl">Your Pick</p><p class="who">No pick this week</p><p class="sub">$0 this week, nobody burned.</p></div>';
+  const stat = (k, v) => '<div><span class="k">' + k + '</span><b>' + v + '</b></div>';
+  return '<a class="deadline mine" href="/week?wk=' + w.wk + '"><p class="lbl">Your Pick</p>'
+    + (g.headshot ? '<img src="' + photo(g, 280, 204) + '" alt="" width="120" height="120">' : "")
+    + '<p class="who">' + esc(g.name) + '</p>' + (me.altUsed ? '<p class="sub">Your alternate. ' + nm(me.pick) + ' withdrew before teeing off.</p>' : "")
+    + '<div class="stats">' + stat("Score", par(b.score)) + stat("Thru", b.cut ? "MC" : esc(b.thru ?? "—")) + stat("Place", place(b)) + '</div></a>';
+}
 /* A golfer's score to par, and his place. */
 const toPar = n => n === 0 ? "E" : n > 0 ? "+" + n : "−" + -n;
 const par = n => '<b class="money' + (n < 0 ? " red" : "") + '">' + toPar(n) + '</b>';
@@ -112,9 +123,9 @@ function picks() {
   const w = live(), saved = w.rows[YOU], you = S.entries[YOU];
   if (!sel) { sel = { pick: saved.pick, alt: saved.alt }; editing = !saved.pick; }
   const open = w.phase === "open", burned = [...you.used].filter(([,k]) => k <= w.wk).length;
-  render('<div class="center">' + title("Your pick") + '</div>'
+  render('<div class="center">' + title("Your Pick") + '</div>'
     + '<div class="state pickcard" id="state"><div class="slots" role="group" aria-label="Your pick and alternate">'
-    + '<button class="slot" data-slot="pick" type="button"><span class="k">Your pick</span><span class="face" id="f-pick"></span><strong id="s-pick"></strong></button>'
+    + '<button class="slot" data-slot="pick" type="button"><span class="k">Your Pick</span><span class="face" id="f-pick"></span><strong id="s-pick"></strong></button>'
     + '<button class="slot" data-slot="alt" type="button"><span class="k">Alternate</span><span class="face" id="f-alt"></span><strong id="s-alt"></strong></button></div>'
     + '<p class="sub" id="state-sub"></p><div class="acts"><button class="btn ghost" id="change" type="button">Change</button><button class="btn" id="lock" type="button">Lock in</button></div></div>'
     + (open ? '<section>' + '<div class="center fieldhead"><h2>' + esc((/^the /i.test(w.name) ? "" : "The ") + w.name) + ' Field</h2><p id="hdr-count"></p></div>'
@@ -226,7 +237,7 @@ function jackpot() {
 /* ---------- POPULAR ---------- */
 function popular(n) {
   const weeks = S.weeks.filter(w => w.phase !== "open"), k = askedWeek(n) || weeks[weeks.length - 1].wk, w = weeks.find(x => x.wk === k);
-  const head = '<div class="center">' + title("Popular picks", "Who the pool rode, and how many teams picked each golfer.") + weekSelect(k) + '</div>';
+  const head = '<div class="center">' + title("Popular Picks") + weekSelect(k) + '</div>';
   if (!w) { render(head + '<div class="notice"><b>Nothing to show yet.</b> Picks stay hidden until the first tee of ' + esc(SLATE[k - 1].name) + ", " + SLATE[k - 1].dates + '.</div>'); return onWeek(popular); }
   const by = new Map(); w.rows.forEach(r => { if (r.played) by.set(r.played, [...(by.get(r.played) || []), r.entry]); });
   const list = [...by].sort((a,b) => b[1].length - a[1].length);

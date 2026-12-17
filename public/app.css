@@ -532,3 +532,16 @@ h2.eyebrow .rule{display:none}
 .popg .k{font-size:13px;color:#b9cbc1;margin-top:2px}
 .popg .won{font-family:"IBM Plex Mono",monospace;font-size:13px;color:#b9cbc1;margin-top:8px}
 @media(max-width:620px){.popg{grid-template-columns:1fr 1fr;gap:10px}.popg img,.popg .nopic{width:90px;height:90px}.popg .n{font-size:34px}}
+
+/* ---------- home, in play: your golfer where the countdown was ---------- */
+.duo .mine{border-color:var(--gorse);text-decoration:none;color:inherit}
+.duo a.mine:hover{filter:brightness(1.08)}
+.duo .mine .lbl{color:var(--gorse);font-size:24px;font-family:"Archivo Black",Archivo,sans-serif;font-weight:400}
+.mine img{width:120px;height:120px;border-radius:50%;object-fit:cover;object-position:top center;background:#dde7e0;margin:16px 0 10px}
+.mine .who{font-family:"Archivo Black",Archivo,sans-serif;font-size:22px;line-height:1.2;margin:0}
+.mine .sub{margin-top:4px}
+.mine .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:340px;margin-top:18px}
+.mine .stats div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.mine .stats .k{font-size:13px;color:#b9cbc1}
+.mine .stats b{font-family:"IBM Plex Mono",monospace;font-size:28px;line-height:1.1;color:var(--chalk)}
+.mine .stats b b{font-size:inherit!important}
