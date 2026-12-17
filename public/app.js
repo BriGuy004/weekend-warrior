@@ -42,9 +42,9 @@ const table = (cls, heads, rows) => '<div class="scroller"><table class="tbl ' +
 const tier = t => '<span class="tier t' + t.tier + '">' + t.tierName + '</span>';
 const render = html => { $("#app").innerHTML = html; };
 /* All 30, in order, whichever weeks have been played. */
-const weekSelect = sel => '<label class="wksel"><span class="sr">Week</span><select id="wk">' + SLATE.map(t => '<option value="'+t.wk+'"'+(t.wk===sel?" selected":"")+'>Week '+t.wk+' · '+esc(t.name)+'</option>').join("") + '</select></label>';
+const weekSelect = sel => '<label class="wksel"><span class="sr">Tournament</span><select id="wk">' + SLATE.map(t => '<option value="'+t.wk+'"'+(t.wk===sel?" selected":"")+'>'+esc(t.name)+' · '+t.dates+'</option>').join("") + '</select></label>';
 /* The top of a week's page: its logo, or its name when there isn't one yet. */
-const weekHead = t => (LOGOS[t.wk] ? '<h1 class="sr">' + esc(t.name) + '</h1><img class="tlogo" src="/tournaments/' + LOGOS[t.wk] + '" alt=""><p class="tline">' + esc(t.name) + " · " + t.dates + '</p>' : title(esc(t.name), t.dates)) + weekSelect(t.wk);
+const weekHead = t => (LOGOS[t.wk] ? '<h1 class="sr">' + esc(t.name) + '</h1><img class="tlogo" src="/tournaments/' + LOGOS[t.wk] + '" alt="">' : title(esc(t.name))) + weekSelect(t.wk);
 const askedWeek = n => { const k = n || +params.get("wk"); return k >= 1 && k <= LAST ? k : 0; };
 const onWeek = fn => { $("#wk").onchange = e => { history.replaceState(null, "", "?wk=" + e.target.value); fn(+e.target.value); $("#wk").focus(); }; };
 
