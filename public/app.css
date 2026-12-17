@@ -410,14 +410,18 @@ main>section:first-child{margin-top:6px}
 .wkcards .card,.three .card{text-align:center}
 .score b{display:block;font-size:17px!important;line-height:1.2}
 .score b.red{color:#ff9a90}
-.score small{display:block;font-size:12px;color:#b9cbc1;line-height:1.3}
+.under{display:none}
 @media(max-width:620px){
   .weekb .tm,.weekb .pick b{white-space:normal}
-  .score b{font-size:15px!important}.score small{font-size:11px}
+  .score b{font-size:14px!important}
   .board th.amt{white-space:normal;vertical-align:bottom}
-  .weekb :is(th,td):nth-child(5){display:none}
+  /* the golfer moves under the team so every score column fits */
+  .weekb :is(th,td):nth-child(3){display:none}
+  .weekb .under{display:block;margin-top:3px}
+  .weekb :is(th,td){padding-left:3px;padding-right:3px}
+  .weekb th{font-size:11.5px}.weekb .pos{width:18px}
+  .weekb .amt{font-size:11.5px;letter-spacing:-.02em}
 }
-@media(min-width:621px){.pl{display:none}}
 
 /* ---------- sign-in: one big mark, one small form ---------- */
 .signin{padding:0}
@@ -430,8 +434,19 @@ main>section:first-child{margin-top:6px}
 .signin .btn{min-height:48px;margin-top:2px}
 .signin p{margin:14px 0 0;text-align:center;font-size:14px;color:#b9cbc1}
 .signin .proto{margin-top:8px;font-size:12.5px;line-height:1.45}
-/* a phone on its side: logo and form share the row */
+/* a computer: big logo left, form right, like Strive For Five */
+@media(min-width:800px){
+  .signin main{flex-direction:row;gap:48px}
+  .signin img{width:min(620px,54vw);max-height:84vh}
+  .signin form{max-width:360px;margin-top:0}
+  .signin label{margin-bottom:10px}
+  .signin input{min-height:64px;padding:0 18px;margin-bottom:22px;font-size:19px}
+  .signin .btn{min-height:62px;font-size:18px;margin-top:0}
+}
+/* a phone on its side: logo and form share the row, at a smaller size */
 @media(max-height:560px) and (min-width:560px){
   .signin main{flex-direction:row;gap:32px}
-  .signin img{width:46vw;max-height:80vh}.signin form{margin-top:0}
+  .signin img{width:46vw;max-height:80vh}.signin form{max-width:270px;margin-top:0}
+  .signin label{margin-bottom:6px}
+  .signin input{min-height:48px;margin-bottom:14px;font-size:16px}.signin .btn{min-height:48px}
 }

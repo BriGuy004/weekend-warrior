@@ -67,10 +67,10 @@ const deadline = () => {
 };
 const live = () => S.now;
 
-/* A golfer's score to par, and how far ahead or behind he is. */
+/* A golfer's score to par, and his place. */
 const toPar = n => n === 0 ? "E" : n > 0 ? "+" + n : "−" + -n;
+const par = n => '<b class="money' + (n < 0 ? " red" : "") + '">' + toPar(n) + '</b>';
 const place = b => b.cut ? "MC" : (b.tied > 1 ? "T" + b.finish : ord(b.finish));
-const gap = (b, w) => b.cut ? "missed cut" : b.back === 0 ? (w.phase === "final" ? "won by " : "leads by ") + w.board.lead : b.back + " back";
 const payout = e => e.jackpot + (S.done.length === LAST && e.pos === 1 ? ENTRIES * POT_SHARE : 0);
 
 function jackpotSentence(w) {
@@ -96,7 +96,7 @@ function home() {
     + '<p class="kick"><span class="n">WK ' + w.wk + ' / ' + LAST + '</span> ' + w.dates + '</p><h1 class="big">' + esc(w.name) + '</h1>'
     + '<ul class="facts"><li>' + w.tierName + ' event</li><li>Sample prize money <span class="money">' + usd(w.purse) + '</span></li></ul>'
     + '<div class="state ' + (set ? "locked" : "") + '"><div class="who"><strong>' + (set ? nm(mine.pick) : w.phase === "open" ? "You haven't picked yet" : "No pick this week") + '</strong><em>'
-    + (w.board && mine.played ? (mine.altUsed ? nm(mine.played) + " is in for him. " : "") + toPar(w.board.get(mine.played).score) + ", " + place(w.board.get(mine.played)) + ", " + gap(w.board.get(mine.played), w) : set ? "Alternate: " + nm(mine.alt) : w.phase === "open" ? "Choose a golfer and an alternate." : "$0 this week, nobody burned.") + '</em></div>'
+    + (w.board && mine.played ? (mine.altUsed ? nm(mine.played) + " is in for him. " : "") + toPar(w.board.get(mine.played).score) + ", " + place(w.board.get(mine.played)) : set ? "Alternate: " + nm(mine.alt) : w.phase === "open" ? "Choose a golfer and an alternate." : "$0 this week, nobody burned.") + '</em></div>'
     + (w.phase === "open" ? '<a class="btn" href="/picks">' + (set ? "Change pick" : "Make your pick") + '</a>' : '<a class="btn" href="/week?wk=' + w.wk + '">See the board</a>') + '</div></div>' + deadline() + '</section>'
     + '<section>' + eyebrow("Purse", "Pick the winner, take the pot")
     + '<a class="jp-main" href="/jackpot"><span class="jp-amt money">' + usd(w.pot) + '</span><span class="sub">' + jackpotSentence(w) + '</span></a></section>'
@@ -189,12 +189,13 @@ function week(n) {
     const fin = w.phase === "final", rows = [...w.rows].sort((a,b) => b.money - a.money || (a.finish||999) - (b.finish||999) || a.entry - b.entry), key = r => fin ? r.money : r.finish || 999;
     let pos = 0, prev = null;
     const trs = rows.map((r,i) => { const b = r.played && w.board.get(r.played); if (key(r) !== prev) { pos = i + 1; prev = key(r); }
-      return '<tr class="' + (r.entry === YOU ? "you" : "") + '"><td class="pos">' + (r.played ? pos : "") + '</td><td>' + team(r.entry) + '</td><td class="pick">' + (r.played ? '<b>' + nm(r.played) + '</b>' + (r.altUsed ? ' <span class="alt">alt</span>' : "") : "No pick") + '</td>'
-        + '<td class="num score">' + (b ? '<b class="money' + (b.score < 0 ? " red" : "") + '">' + toPar(b.score) + '</b><small>' + (b.cut ? "" : '<span class="pl">' + place(b) + ' · </span>') + gap(b, w) + '</small>' : dash) + '</td><td class="num">' + (b ? place(b) : dash) + '</td><td class="amt money">' + (fin ? usd(r.money) : dash) + '</td></tr>'; });
+      const who = name => r.played ? '<b>' + name + '</b>' + (r.altUsed ? ' <span class="alt">alt</span>' : "") : "No pick";
+      return '<tr class="' + (r.entry === YOU ? "you" : "") + '"><td class="pos">' + (r.played ? pos : "") + '</td><td>' + team(r.entry) + '<span class="pick under">' + who(r.played && esc(GOLFER.get(r.played).short)) + '</span></td><td class="pick">' + who(r.played && nm(r.played)) + '</td>'
+        + '<td class="num score">' + (b ? par(b.score) : dash) + '</td><td class="num">' + (b?.thru ?? dash) + '</td><td class="num score today">' + (b && !b.cut ? par(b.today) : dash) + '</td><td class="num">' + (b ? place(b) : dash) + '</td><td class="amt money">' + (fin ? usd(r.money) : dash) + '</td></tr>'; });
     body = (fin ? '<div class="two wkcards"><div class="card"><h3>Tournament winner</h3><p class="holder">' + nm(w.order[0]) + '</p><p class="detail">' + (w.hit.length && !w.finale ? "Picked by " + w.hit.map(team).join(", ") : "Nobody picked him") + '</p></div>'
       + '<div class="card"><h3>Purse</h3><p class="holder money">' + usd(w.pot) + '</p><p class="detail">' + (w.finale ? "Finale rule: to the top-earning BMW pick, " + w.hit.map(team).join(", ") : w.hit.length ? (w.hit.length > 1 ? "Split " + w.hit.length + " ways, " + usd(w.share) + " each" : "Won outright") : "Rolled over to the next tournament") + '</p></div></div>'
-      : '<div class="notice"><b>In play, after round 2.</b> Sample scores. Money posts when the tournament is final.</div>')
-      + table("weekb", ["", "Team", "Golfer", ["Score","num"], [fin ? "Finish" : "Place","num"], ["Money","amt"]], trs)
+      : '<div class="notice"><b>In play, round 2.</b> Sample scores. Money posts when the tournament is final.</div>')
+      + table("weekb", ["", "Team", "Golfer", ["Total","num"], ["Thru","num"], ["Today","num"], ["Place","num"], ["Money","amt"]], trs)
       + '<p class="note">' + nm(w.wd) + ' withdrew before teeing off, so anyone who had him got their alternate. MC = missed the cut.</p>';
   }
   render('<div class="center">' + weekHead(w) + '</div>' + body); onWeek(week);
@@ -205,8 +206,8 @@ function season() {
   const lead = S.season[0];
   render(title("Season leaderboard", S.done.length + " of " + LAST + " tournaments played. " + (S.done.length === LAST ? esc(lead.team) + " takes the Season Pot." : "Most money at the end takes the whole Season Pot."))
     + '<div class="two three"><div class="card"><h3>Season Pot</h3><p class="holder money">' + usd(ENTRIES * POT_SHARE) + '</p><p class="detail">One winner, no consolation money</p></div>'
-    + '<div class="card"><h3>Leader</h3><p class="holder">' + esc(lead.team) + '</p><p class="detail">' + usd(lead.money - S.season[1].money) + ' ahead of second</p></div>'
-    + '<div class="card"><h3>You</h3><p class="holder">' + ord(S.entries[YOU].pos) + ' of ' + ENTRIES + '</p><p class="detail">' + (S.entries[YOU].pos === 1 ? "Out in front" : usd(lead.money - S.entries[YOU].money) + " behind the leader") + '</p></div></div>'
+    + '<div class="card"><h3>Leader</h3><p class="holder">' + esc(lead.team) + '</p><p class="detail">' + usd(lead.money) + ' in player earnings</p></div>'
+    + '<div class="card"><h3>You</h3><p class="holder">' + ord(S.entries[YOU].pos) + ' of ' + ENTRIES + '</p><p class="detail">' + usd(S.entries[YOU].money) + ' in player earnings</p></div></div>'
     + table("board", ["", "Team", ["Player Earnings","amt"], ["Wins","num"], ["Payout Earnings","amt"]],
       S.season.map(e => '<tr class="' + (e.id === YOU ? "you" : "") + '"><td class="pos">' + e.pos + '</td><td>' + team(e.id) + '</td><td class="amt money">' + usd(e.money) + '</td><td class="num">' + (e.winners || dash) + '</td><td class="amt money paid">' + (payout(e) ? usd(payout(e)) : dash) + '</td></tr>'))
     + '<p class="note">Player Earnings is the prize money your golfers have won, and it decides the Season Pot. Payout Earnings is what you\'ve won from the pool. Ties break on wins, then money at the majors and THE PLAYERS, then best single tournament. Tap a team to see its season.</p>');
@@ -250,7 +251,7 @@ function teamPage() {
   const e = S.entries[+params.get("id") || 0] || S.entries[0];
   render('<p class="back"><a href="/season">← Season leaderboard</a></p>' + title(esc(e.team), ord(e.pos) + " of " + ENTRIES)
     + '<div class="two three"><div class="card"><h3>Player Earnings</h3><p class="holder money">' + usd(e.money) + '</p></div><div class="card"><h3>Wins</h3><p class="holder money">' + e.winners + '</p></div><div class="card"><h3>Payout Earnings</h3><p class="holder money">' + usd(payout(e)) + '</p></div></div>'
-    + table("teamt", [["Wk","pos"], "Tournament", "Golfer", ["Finish","num"], ["Money","amt"], ["Purse","amt"]], [...e.weeks].reverse().map(r => { const w = S.weeks[r.wk - 1], fin = w.phase === "final";
+    + table("teamt", [["Wk","pos"], "Tournament", "Golfer", ["Place","num"], ["Money","amt"], ["Purse","amt"]], [...e.weeks].reverse().map(r => { const w = S.weeks[r.wk - 1], fin = w.phase === "final";
       return '<tr><td class="pos">' + r.wk + '</td><td><a class="tm" href="/week?wk=' + r.wk + '">' + esc(w.name) + '</a></td><td class="pick">' + (w.phase === "open" ? (r.pick ? "Picked, hidden until the first tee" : "No pick yet") : r.played ? '<b>' + nm(r.played) + '</b>' + (r.altUsed ? ' <span class="alt">alt for ' + nm(r.pick) + '</span>' : "") : "No pick") + '</td><td class="num">' + (w.board && r.played ? place(w.board.get(r.played)) : dash) + '</td><td class="amt money">' + (fin ? usd(r.money) : dash) + '</td><td class="amt money paid">' + (r.jackpot ? usd(r.jackpot) : "") + '</td></tr>'; }))
     + '<section>' + eyebrow("Burn card", e.used.size + " burned") + burnCard(e) + '</section>');
 }

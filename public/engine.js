@@ -98,9 +98,10 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catc
   Sample scores to par for a finishing order: the leader is out in front alone,
   the rest bunch up behind. Equal scores share a place, and share its money.
   `cut` = where the field was cut, or 0 while everyone is still playing.
+  `thru` = holes played today (F when done), `today` = this round's score to par. Both null after a missed cut.
 */
 function scoreboard(order, seed, best, cut) {
-  const q = rng(seed), board = new Map(), score = [];
+  const q = rng(seed), d = rng(seed + 7), board = new Map(), score = [];
   let x = best - Math.floor(q() * 7);
   order.forEach((id, i) => {
     if (cut && i === cut) x = 1;                                   // missed the cut: two rounds only
@@ -111,10 +112,14 @@ function scoreboard(order, seed, best, cut) {
   for (let i = 0; i < order.length;) {
     let j = i + 1;
     while (j < order.length && score[j] === score[i] && j !== cut) j++;
-    for (let k = i; k < j; k++) board.set(order[k], { finish: i + 1, tied: j - i, score: score[k], cut: !!cut && i >= cut, back: score[k] - score[0] });
+    for (let k = i; k < j; k++) {
+      const out = !!cut && i >= cut, swing = cut ? 3 : 1;             // final: round 4 of 4. In play: round 2 of 2
+      const today = Math.round(score[k] / (cut ? 4 : 2)) + Math.floor(d() * (2 * swing + 1)) - swing, holes = 10 + Math.floor(d() * 14);
+      board.set(order[k], { finish: i + 1, tied: j - i, score: score[k], cut: out,
+        today: out ? null : today, thru: out ? null : cut || holes > 17 ? "F" : holes });
+    }
     i = j;
   }
-  board.lead = score[1] - score[0];
   return board;
 }
 
