@@ -468,3 +468,27 @@ main>section:first-child{margin-top:6px}
 .fieldhead h2{font-size:clamp(24px,4.6vw,34px);line-height:1.1;text-wrap:balance}
 .fieldhead p{margin:6px 0 0;color:var(--gorse);font-weight:600;font-size:14px}
 @media(max-width:620px){.pickcard{padding:14px}.pickcard .slots{gap:10px}.pickcard .slot{padding:14px 8px 16px}}
+
+/* ---------- home: centered week, then purse and countdown side by side ---------- */
+.hero{text-align:center}
+.hero .facts{justify-content:center}
+.hero .state{max-width:520px;margin:22px auto 0;padding:22px;flex-direction:column;gap:16px}
+.hero .state .who{flex:none;min-width:0}
+.hero .state .who strong{font-weight:400;font-size:24px;line-height:1.2}
+.hero .state .who em{display:block;margin-top:4px;font-size:15px}
+.hero .state .btn{min-width:200px}
+.duo{display:grid;gap:14px}
+.duo>*{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 24px;min-width:0}
+.duo a.jp-main{flex-wrap:nowrap;gap:0}
+.duo h2{font-size:24px;line-height:1.2}
+.duo .tip{margin-top:4px;color:var(--gorse);font-weight:600;font-size:14px}
+.duo a.jp-main .jp-amt{font-size:clamp(54px,9vw,80px);margin:16px 0}
+.duo a.jp-main .sub,.duo .deadline .sub{flex:none;min-width:0;max-width:36ch;font-size:14.5px;line-height:1.5}
+.duo .deadline .lbl{font-size:18px}
+.duo .clock{font-size:clamp(34px,5.6vw,50px);line-height:1.1;margin:18px 0;white-space:nowrap}
+@media(min-width:640px){.duo{grid-template-columns:1fr 1fr}.duo>*{min-height:340px}}
+
+/* ---------- season: crest, title and the pot, centered ---------- */
+.seasonhead{margin-bottom:26px}
+.seasonhead .card{max-width:360px;margin:0 auto}
+.center .pagehead p{text-wrap:balance}

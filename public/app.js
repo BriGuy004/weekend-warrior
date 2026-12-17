@@ -92,14 +92,14 @@ function home() {
   const w = live(), you = S.entries[YOU], mine = w.rows[YOU], set = !!mine.pick;
   const mini = (t, href, rows) => '<a class="card mini" href="'+href+'"><h3>'+t+'</h3>' + (rows.length ? '<ol>'+rows.map(r => '<li'+(r[2]?' class="me"':'')+'><span>'+esc(r[0])+'</span><b class="money">'+r[1]+'</b></li>').join("")+'</ol>' : '<p>Nothing yet.</p>') + '</a>';
   const lastRows = S.last ? [...S.last.rows].sort((a,b) => b.money - a.money).slice(0,5) : [];
-  render('<section class="tourn"><div>'
+  render('<section class="hero">'
     + '<p class="kick"><span class="n">WK ' + w.wk + ' / ' + LAST + '</span> ' + w.dates + '</p><h1 class="big">' + esc(w.name) + '</h1>'
     + '<ul class="facts"><li>' + w.tierName + ' event</li><li>Sample prize money <span class="money">' + usd(w.purse) + '</span></li></ul>'
     + '<div class="state ' + (set ? "locked" : "") + '"><div class="who"><strong>' + (set ? nm(mine.pick) : w.phase === "open" ? "You haven't picked yet" : "No pick this week") + '</strong><em>'
     + (w.board && mine.played ? (mine.altUsed ? nm(mine.played) + " is in for him. " : "") + toPar(w.board.get(mine.played).score) + ", " + place(w.board.get(mine.played)) : set ? "Alternate: " + nm(mine.alt) : w.phase === "open" ? "Choose a golfer and an alternate." : "$0 this week, nobody burned.") + '</em></div>'
-    + (w.phase === "open" ? '<a class="btn" href="/picks">' + (set ? "Change pick" : "Make your pick") + '</a>' : '<a class="btn" href="/week?wk=' + w.wk + '">See the board</a>') + '</div></div>' + deadline() + '</section>'
-    + '<section>' + eyebrow("Purse", "Pick the winner, take the pot")
-    + '<a class="jp-main" href="/jackpot"><span class="jp-amt money">' + usd(w.pot) + '</span><span class="sub">' + jackpotSentence(w) + '</span></a></section>'
+    + (w.phase === "open" ? '<a class="btn" href="/picks">' + (set ? "Change pick" : "Make your pick") + '</a>' : '<a class="btn" href="/week?wk=' + w.wk + '">See the board</a>') + '</div></section>'
+    + '<section class="duo"><a class="jp-main" href="/jackpot"><h2>Purse</h2><span class="tip">Pick the winner, take the pot</span><span class="jp-amt money">' + usd(w.pot) + '</span><span class="sub">' + jackpotSentence(w) + '</span></a>'
+    + deadline() + '</section>'
     + '<section>' + eyebrow("Leaderboards", "You're " + ord(you.pos) + " of " + ENTRIES)
     + '<div class="two">' + mini(S.last ? "Week " + S.last.wk + " · " + esc(S.last.name) : "Last week", "/week", lastRows.map(r => [TEAMS[r.entry], usd(r.money), r.entry === YOU]))
     + mini("Season Pot · winner takes " + usd(ENTRIES * POT_SHARE), "/season", S.season.slice(0,5).map(e => [e.team, usd(e.money), e.id === YOU])) + '</div></section>');
@@ -205,10 +205,8 @@ function week(n) {
 /* ---------- SEASON ---------- */
 function season() {
   const lead = S.season[0];
-  render(title("Season leaderboard", S.done.length + " of " + LAST + " tournaments played. " + (S.done.length === LAST ? esc(lead.team) + " takes the Season Pot." : "Most money at the end takes the whole Season Pot."))
-    + '<div class="two three"><div class="card"><h3>Season Pot</h3><p class="holder money">' + usd(ENTRIES * POT_SHARE) + '</p><p class="detail">One winner, no consolation money</p></div>'
-    + '<div class="card"><h3>Leader</h3><p class="holder">' + esc(lead.team) + '</p><p class="detail">' + usd(lead.money) + ' in player earnings</p></div>'
-    + '<div class="card"><h3>You</h3><p class="holder">' + ord(S.entries[YOU].pos) + ' of ' + ENTRIES + '</p><p class="detail">' + usd(S.entries[YOU].money) + ' in player earnings</p></div></div>'
+  render('<div class="center seasonhead"><img class="tlogo" src="/bushwood.webp" alt="Bushwood Country Club">' + title("Season Leaderboard", S.done.length + " of " + LAST + " tournaments played. " + (S.done.length === LAST ? esc(lead.team) + " takes the Season Pot." : "Most money at the end takes the whole Season Pot."))
+    + '<div class="card"><h3>Season Pot</h3><p class="holder money">' + usd(ENTRIES * POT_SHARE) + '</p><p class="detail">One winner, no consolation money</p></div></div>'
     + table("board", ["", "Team", ["Player Earnings","amt"], ["Wins","num"], ["Payout Earnings","amt"]],
       S.season.map(e => '<tr class="' + (e.id === YOU ? "you" : "") + '"><td class="pos">' + e.pos + '</td><td>' + team(e.id) + '</td><td class="amt money">' + usd(e.money) + '</td><td class="num">' + (e.winners || dash) + '</td><td class="amt money paid">' + (payout(e) ? usd(payout(e)) : dash) + '</td></tr>'))
     + '<p class="note">Player Earnings is the prize money your golfers have won, and it decides the Season Pot. Payout Earnings is what you\'ve won from the pool. Ties break on wins, then money at the majors and THE PLAYERS, then best single tournament. Tap a team to see its season.</p>');
@@ -250,7 +248,7 @@ function schedule() {
 /* ---------- TEAM ---------- */
 function teamPage() {
   const e = S.entries[+params.get("id") || 0] || S.entries[0];
-  render('<p class="back"><a href="/season">← Season leaderboard</a></p>' + title(esc(e.team), ord(e.pos) + " of " + ENTRIES)
+  render('<p class="back"><a href="/season">← Season Leaderboard</a></p>' + title(esc(e.team), ord(e.pos) + " of " + ENTRIES)
     + '<div class="two three"><div class="card"><h3>Player Earnings</h3><p class="holder money">' + usd(e.money) + '</p></div><div class="card"><h3>Wins</h3><p class="holder money">' + e.winners + '</p></div><div class="card"><h3>Payout Earnings</h3><p class="holder money">' + usd(payout(e)) + '</p></div></div>'
     + table("teamt", [["Wk","pos"], "Tournament", "Golfer", ["Place","num"], ["Money","amt"], ["Purse","amt"]], [...e.weeks].reverse().map(r => { const w = S.weeks[r.wk - 1], fin = w.phase === "final";
       return '<tr><td class="pos">' + r.wk + '</td><td><a class="tm" href="/week?wk=' + r.wk + '">' + esc(w.name) + '</a></td><td class="pick">' + (w.phase === "open" ? (r.pick ? "Picked, hidden until the first tee" : "No pick yet") : r.played ? '<b>' + nm(r.played) + '</b>' + (r.altUsed ? ' <span class="alt">alt for ' + nm(r.pick) + '</span>' : "") : "No pick") + '</td><td class="num">' + (w.board && r.played ? place(w.board.get(r.played)) : dash) + '</td><td class="amt money">' + (fin ? usd(r.money) : dash) + '</td><td class="amt money paid">' + (r.jackpot ? usd(r.jackpot) : "") + '</td></tr>'; }))
